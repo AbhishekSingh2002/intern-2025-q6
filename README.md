@@ -1,29 +1,29 @@
-# Rate-Limited Chatbot with Token Bucket
+# Rate-Limited Chatbot with OpenAI
 
-A production-ready chatbot implementation featuring in-memory token bucket rate limiting that returns 429-equivalent errors when rate limits are exceeded.
+A production-ready chatbot implementation featuring in-memory token bucket rate limiting for OpenAI's API, with proper error handling for rate limits and quota management.
 
 ## 🚀 Features
 
+- 🤖 **OpenAI Integration** - Works with GPT-3.5-turbo model
 - 🪣 **Token Bucket Algorithm** - Configurable capacity and refill rate
 - 🔒 **Thread-Safe** - Safe for concurrent access with proper locking
-- ⏱️ **Precise Rate Limiting** - 10 requests per minute by default
-- 💾 **Conversation Memory** - Maintains context of last 4 exchanges
-- 📊 **Detailed Metrics** - Real-time rate limit status monitoring
-- 🛡️ **Robust Error Handling** - Comprehensive error management
+- ⏱️ **Precise Rate Limiting** - Configurable requests per time period
+- 💾 **Conversation Memory** - Maintains context of last N exchanges
+- 📊 **Rate Limit Status** - Real-time monitoring of rate limit status
+- 🛡️ **Robust Error Handling** - Comprehensive error management for API issues
 - 📝 **Structured Logging** - JSON-formatted logs for observability
-- 🧪 **Test Coverage** - Unit tests for all critical components
 
 ## 🏗️ Project Structure
 
 ```
 intern-2025-q6/
 ├── src/
-│   └── main.py           # Main application code
+│   └── main.py           # Main application code with rate limiting
 ├── tests/
 │   └── test_main.py      # Test cases
 ├── .env.example          # Example environment variables
-├── demo.py               # Demo script
-├── pyproject.toml        # Project configuration
+├── demo.py               # Demo script showing rate limiting in action
+├── requirements.txt      # Project dependencies
 └── README.md             # This file
 ```
 
@@ -34,6 +34,12 @@ intern-2025-q6/
    git clone https://github.com/yourusername/intern-2025-q6.git
    cd intern-2025-q6
    ```
+   
+   Or create a new project and copy the files:
+   ```bash
+   mkdir my-chatbot && cd my-chatbot
+   # Copy the project files here
+   ```
 
 2. **Set up a virtual environment** (recommended)
    ```bash
@@ -43,16 +49,21 @@ intern-2025-q6/
 
 3. **Install dependencies**
    ```bash
-   pip install -e .[dev]  # For development with test dependencies
-   # or
-   pip install .          # For production
+   pip install -r requirements.txt
+   ```
+   
+   Or install the latest versions:
+   ```bash
+   pip install openai python-dotenv structlog
    ```
 
 4. **Configure environment variables**
    ```bash
-   cp .env.example .env
-   # Edit .env with your Anthropic API key
+   # Create a .env file with your OpenAI API key
+   echo "OPENAI_API_KEY=your_api_key_here" > .env
    ```
+   
+   Replace `your_api_key_here` with your actual OpenAI API key. Make sure your account has sufficient quota.
 
 ## 🚦 Usage
 
@@ -79,6 +90,20 @@ pytest tests/ -v
 python demo.py
 ```
 
+## 🚨 Rate Limiting
+
+The chatbot implements a token bucket algorithm for rate limiting:
+
+```python
+# Example: 3 requests per 30 seconds
+chatbot = RateLimitedChatbot(
+    api_key="your-api-key",
+    rate_limit=3,      # 3 requests
+    rate_period=30.0,  # per 30 seconds
+    memory_k=4         # remember last 4 exchanges
+)
+```
+
 ## 📚 API Reference
 
 ### `TokenBucket` Class
@@ -90,13 +115,16 @@ Implements the token bucket algorithm for rate limiting.
 - `refill_period` (float): Time period for refill in seconds (default: 60.0)
 
 ### `RateLimitedChatbot` Class
-Chatbot with built-in rate limiting.
+Chatbot with built-in rate limiting for OpenAI's API.
 
 **Parameters:**
-- `api_key` (str): Anthropic API key
+- `api_key` (str): OpenAI API key
 - `memory_k` (int): Number of conversation exchanges to remember (default: 4)
 - `rate_limit` (int): Maximum requests per rate_period (default: 10)
 - `rate_period` (float): Time period for rate limit in seconds (default: 60.0)
+- `model_name` (str): OpenAI model to use (default: "gpt-3.5-turbo")
+- `max_tokens` (int): Maximum tokens in response (default: 500)
+- `temperature` (float): Response randomness (0.0 to 2.0, default: 0.7)
 
 ## 🔄 Rate Limiting Details
 
